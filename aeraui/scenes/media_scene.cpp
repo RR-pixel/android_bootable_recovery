@@ -543,9 +543,13 @@ void BuildMediaScene(lv_obj_t *screen, ActionCallback callback, void *context) {
          callback, context);
   const bool landscape = Landscape(screen);
   std::vector<MediaFile> files;
-  for (const char *root : {"/sdcard/Music", "/sdcard/Movies",
-                           "/sdcard/Download", "/sdcard/DCIM",
-                           "/sdcard/AERA"})
+  // Keep the same media library folders on internal storage and SD card.
+  // The SD card is mounted by AERA at /sdcard1.
+  for (const char *root : {
+           "/sdcard/Music", "/sdcard/Movies", "/sdcard/Download",
+           "/sdcard/DCIM", "/sdcard/AERA",
+           "/sdcard1/Music", "/sdcard1/Movies", "/sdcard1/Download",
+           "/sdcard1/DCIM", "/sdcard1/AERA"})
     ScanMedia(root, 0, files);
   std::sort(files.begin(), files.end(), [](const auto &first,
                                            const auto &second) {
@@ -634,7 +638,7 @@ void BuildMediaScene(lv_obj_t *screen, ActionCallback callback, void *context) {
 
   if (files.empty()) {
     auto *empty = Label(scene->grid,
-        "No supported music or videos were found in internal storage.",
+        "No supported music or videos were found in the selected storage folders.",
         &lv_font_montserrat_32, kMutedStrong);
     lv_obj_set_width(empty, 1050);
     lv_obj_set_style_text_align(empty, LV_TEXT_ALIGN_CENTER, 0);
